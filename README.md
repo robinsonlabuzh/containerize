@@ -8,14 +8,16 @@ Supports [`rv`](https://a2-ai.github.io/rv-docs/) (`rv.lock`) and [`pixi`](https
 ```yaml
 - uses: scrna-bench/containerize@main
   with:
-    image-name: ghcr.io/scrna-bench/my-image
+    namespace: scrna-bench
+    image-name: my-image
 ```
 
 ### Inputs
 
 | Input | Required | Default | Description |
 |---|---|---|---|
-| `image-name` | yes | | Full image name, e.g. `ghcr.io/org/image` |
+| `namespace` | yes | | Image namespace, e.g. `myorg` |
+| `image-name` | yes | | Image name, e.g. `my-image` |
 | `lock-file-dir` | no | `.` | Directory containing the lock file |
 | `lock-type` | no | auto | `rv` or `pixi` — required only if both lock files exist |
 | `image-tag` | no | `latest` | Image tag |
@@ -55,7 +57,8 @@ jobs:
       - uses: scrna-bench/containerize@main
         id: build
         with:
-          image-name: ghcr.io/scrna-bench/pipelines-analysis
+          namespace: scrna-bench
+          image-name: pipelines-analysis
           image-tag: ${{ github.ref_name }}
 
       - run: docker push ${{ steps.build.outputs.image }}
