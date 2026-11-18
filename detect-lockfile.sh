@@ -6,54 +6,50 @@
 # Usage:
 #   bash detect-lockfile.sh <directory> [lock-type]
 #
-#   lock-type: "rv" or "pixi" — required if both lock files are present
+#   lock-type: "rv" or "pixi" — overrides auto-detection; required if both lock files are present
 
 set -euo pipefail
 
 DIR="${1:?Usage: detect-lockfile.sh <directory> [lock-type]}"
 EXPLICIT_TYPE="${2:-}"
 
-HAS_RV=false
-HAS_PIXI=false
+die() { echo "Error: $*" >&2; exit 1; }
 
-if [[ -f "${DIR}/rv.lock" ]]; then
-  if [[ ! -f "${DIR}/rproject.toml" ]]; then
-    echo "Error: rv.lock found in ${DIR} but rproject.toml is missing" >&2
-    exit 1
-  fi
-  HAS_RV=true
-fi
-
-if [[ -f "${DIR}/pixi.lock" ]]; then
-  if [[ ! -f "${DIR}/pixi.toml" && ! -f "${DIR}/pyproject.toml" ]]; then
-    echo "Error: pixi.lock found in ${DIR} but neither pixi.toml nor pyproject.toml is present" >&2
-    exit 1
-  fi
-  HAS_PIXI=true
-fi
-
-if [[ "$HAS_RV" == false && "$HAS_PIXI" == false ]]; then
-  echo "Error: no rv.lock or pixi.lock found in ${DIR}" >&2
-  exit 1
-fi
-
-if [[ "$HAS_RV" == true && "$HAS_PIXI" == true ]]; then
-  if [[ -z "$EXPLICIT_TYPE" ]]; then
-    echo "Error: both rv.lock and pixi.lock found in ${DIR} — set lock-type to 'rv' or 'pixi'" >&2
-    exit 1
-  fi
+if [[ -n "$EXPLICIT_TYPE" ]]; then
   LOCK_TYPE="$EXPLICIT_TYPE"
-elif [[ "$HAS_RV" == true ]]; then
-  LOCK_TYPE="rv"
 else
-  LOCK_TYPE="pixi"
+  HAS_RV=false
+  HAS_PIXI=false
+  [[ -f "${DIR}/rv.lock" ]]   && HAS_RV=true
+  [[ -f "${DIR}/pixi.lock" ]] && HAS_PIXI=true
+
+  if [[ "$HAS_RV" == true && "$HAS_PIXI" == true ]]; then
+    die "both rv.lock and pixi.lock found in ${DIR} — set lock-type to 'rv' or 'pixi'"
+  elif [[ "$HAS_RV" == true ]]; then
+    LOCK_TYPE="rv"
+  elif [[ "$HAS_PIXI" == true ]]; then
+    LOCK_TYPE="pixi"
+  else
+    die "no rv.lock or pixi.lock found in ${DIR}"
+  fi
 fi
 
 case "$LOCK_TYPE" in
-  rv)   LOCK_FILE="${DIR}/rv.lock" ;;
-  pixi) LOCK_FILE="${DIR}/pixi.lock" ;;
-  *)    echo "Error: unknown lock-type '${LOCK_TYPE}' — must be 'rv' or 'pixi'" >&2; exit 1 ;;
+  rv)
+    [[ -f "${DIR}/rv.lock" ]]       || die "lock-type is 'rv' but no rv.lock found in ${DIR}"
+    [[ -f "${DIR}/rproject.toml" ]] || die "rv.lock found in ${DIR} but rproject.toml is missing"
+    ;;
+  pixi)
+    [[ -f "${DIR}/pixi.lock" ]] || die "lock-type is 'pixi' but no pixi.lock found in ${DIR}"
+    [[ -f "${DIR}/pixi.toml" || -f "${DIR}/pyproject.toml" ]] \
+      || die "pixi.lock found in ${DIR} but neither pixi.toml nor pyproject.toml is present"
+    ;;
+  *)
+    die "unknown lock-type '${LOCK_TYPE}' — must be 'rv' or 'pixi'"
+    ;;
 esac
+
+LOCK_FILE="${DIR}/${LOCK_TYPE}.lock"
 
 echo "Detected lock type: ${LOCK_TYPE}"
 echo "Lock file:          ${LOCK_FILE}"

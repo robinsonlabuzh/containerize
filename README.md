@@ -19,7 +19,7 @@ Supports [`rv`](https://a2-ai.github.io/rv-docs/) (`rv.lock`) and [`pixi`](https
 | `namespace` | yes | | Image namespace, e.g. `myorg` |
 | `image-name` | yes | | Image name, e.g. `my-image` |
 | `lock-file-dir` | no | `.` | Directory containing the lock file |
-| `lock-type` | no | auto | `rv` or `pixi` — required only if both lock files exist |
+| `lock-type` | no | auto | `rv` or `pixi` — overrides auto-detection; required only if both lock files exist |
 | `image-tag` | no | `latest` | Image tag |
 | `rv-version` | no | latest | Pin rv version, e.g. `0.20.0` |
 | `pixi-version` | no | latest | Pin pixi version, e.g. `0.41.4` |
@@ -76,7 +76,7 @@ jobs:
 |---|---|---|
 | Lock file | `rv.lock` | `pixi.lock` |
 | Builder base | `rocker/r-ver` | `ghcr.io/prefix-dev/pixi` |
-| Runtime base | `rocker/r-ver` | `debian:bookworm-slim` |
+| Runtime base | `rocker/r-ver` | `debian:trixie-slim` |
 
 ## Running locally
 

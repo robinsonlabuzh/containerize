@@ -8,7 +8,7 @@
 # Options:
 #   --lock        Path to rv.lock (required)
 #   --tag         Image tag to build (required)
-#   --rv-version  rv version to use, e.g. "0.20.0" (default: latest)
+#   --rv-version  rv version to use, e.g. "0.20.0" or "v0.20.0" (default: latest)
 #   --            Remaining args are forwarded to docker build
 
 set -euo pipefail
@@ -59,11 +59,11 @@ cp "$RPROJECT" "${BUILD_CTX}/rproject.toml"
 
 # ── Docker build ───────────────────────────────────────────────────────────────
 EXTRA_ARGS=()
-[[ -n "$RV_VERSION" ]] && EXTRA_ARGS+=(--build-arg "RV_VERSION=v${RV_VERSION}")
+[[ -n "$RV_VERSION" ]] && EXTRA_ARGS+=(--build-arg "RV_VERSION=v${RV_VERSION#v}")
 
 docker build \
   --build-arg R_VERSION="${R_VERSION}" \
-  "${EXTRA_ARGS[@]}" \
+  ${EXTRA_ARGS[@]+"${EXTRA_ARGS[@]}"} \
   --tag "${IMAGE_TAG}" \
   "$@" \
   "${BUILD_CTX}"

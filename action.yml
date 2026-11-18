@@ -9,7 +9,7 @@ inputs:
     required: false
     default: .
   lock-type:
-    description: "'rv' or 'pixi' — required only if both lock files are present"
+    description: "'rv' or 'pixi' — overrides auto-detection; required only if both lock files are present"
     required: false
     default: ""
   namespace:
@@ -34,40 +34,56 @@ inputs:
 outputs:
   image:
     description: Image ref that was built, e.g. myorg/my-image:latest
-    value: ${{ steps.set-output.outputs.image }}
+    value: ${{ steps.ref.outputs.image }}
 
 runs:
   using: composite
+  # Inputs are passed through env rather than interpolated into scripts, so
+  # values like a branch name used as image-tag can't inject shell commands.
   steps:
+    - name: Resolve image ref
+      id: ref
+      shell: bash
+      env:
+        NAMESPACE: ${{ inputs.namespace }}
+        IMAGE_NAME: ${{ inputs.image-name }}
+        IMAGE_TAG: ${{ inputs.image-tag }}
+      run: |
+        if [[ ! "$IMAGE_TAG" =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$ ]]; then
+          echo "Error: invalid image-tag '${IMAGE_TAG}' — allowed: letters, digits, '_', '.', '-' (no '/'), max 128 chars" >&2
+          exit 1
+        fi
+        echo "image=${NAMESPACE}/${IMAGE_NAME}:${IMAGE_TAG}" >> "$GITHUB_OUTPUT"
+
     - name: Detect lock file
       id: detect
       shell: bash
-      run: |
-        bash "${{ github.action_path }}/detect-lockfile.sh" \
-          "${{ inputs.lock-file-dir }}" \
-          "${{ inputs.lock-type }}"
+      env:
+        LOCK_FILE_DIR: ${{ inputs.lock-file-dir }}
+        LOCK_TYPE: ${{ inputs.lock-type }}
+      run: bash "$GITHUB_ACTION_PATH/detect-lockfile.sh" "$LOCK_FILE_DIR" "$LOCK_TYPE"
 
     - name: Build (rv)
       if: steps.detect.outputs.lock-type == 'rv'
       shell: bash
+      env:
+        LOCK_FILE: ${{ steps.detect.outputs.lock-file }}
+        IMAGE: ${{ steps.ref.outputs.image }}
+        RV_VERSION: ${{ inputs.rv-version }}
       run: |
-        EXTRA_ARGS=()
-        [[ -n "${{ inputs.rv-version }}" ]] && EXTRA_ARGS+=(--rv-version "${{ inputs.rv-version }}")
-        bash "${{ github.action_path }}/rv/build.sh" \
-          --lock "${{ steps.detect.outputs.lock-file }}" \
-          --tag  "${{ inputs.namespace }}/${{ inputs.image-name }}:${{ inputs.image-tag }}" \
-          "${EXTRA_ARGS[@]}"
+        ARGS=(--lock "$LOCK_FILE" --tag "$IMAGE")
+        [[ -n "$RV_VERSION" ]] && ARGS+=(--rv-version "$RV_VERSION")
+        bash "$GITHUB_ACTION_PATH/rv/build.sh" "${ARGS[@]}"
 
     - name: Build (pixi)
       if: steps.detect.outputs.lock-type == 'pixi'
       shell: bash
+      env:
+        LOCK_FILE: ${{ steps.detect.outputs.lock-file }}
+        IMAGE: ${{ steps.ref.outputs.image }}
+        PIXI_VERSION: ${{ inputs.pixi-version }}
       run: |
-        bash "${{ github.action_path }}/pixi/build.sh" \
-          --lock         "${{ steps.detect.outputs.lock-file }}" \
-          --tag          "${{ inputs.namespace }}/${{ inputs.image-name }}:${{ inputs.image-tag }}" \
-          --pixi-version "${{ inputs.pixi-version }}"
-
-    - name: Set output
-      id: set-output
-      shell: bash
-      run: echo "image=${{ inputs.namespace }}/${{ inputs.image-name }}:${{ inputs.image-tag }}" >> "$GITHUB_OUTPUT"
+        bash "$GITHUB_ACTION_PATH/pixi/build.sh" \
+          --lock         "$LOCK_FILE" \
+          --tag          "$IMAGE" \
+          --pixi-version "${PIXI_VERSION:-latest}"
