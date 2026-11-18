@@ -8,7 +8,7 @@ Supports [`rv`](https://a2-ai.github.io/rv-docs/) (`rv.lock`) and [`pixi`](https
 ```yaml
 - uses: robinsonlabuzh/containerize@main
   with:
-    namespace: robinsonlabuzh
+    namespace: my-org
     image-name: my-image
 ```
 
@@ -16,7 +16,7 @@ Supports [`rv`](https://a2-ai.github.io/rv-docs/) (`rv.lock`) and [`pixi`](https
 
 | Input | Required | Default | Description |
 |---|---|---|---|
-| `namespace` | yes | | Image namespace, e.g. `myorg` |
+| `namespace` | yes | | Image namespace, e.g. `my-org` |
 | `image-name` | yes | | Image name, e.g. `my-image` |
 | `lock-file-dir` | no | `.` | Directory containing the lock file |
 | `lock-type` | no | auto | `rv` or `pixi` — overrides auto-detection; required only if both lock files exist |
@@ -28,7 +28,7 @@ Supports [`rv`](https://a2-ai.github.io/rv-docs/) (`rv.lock`) and [`pixi`](https
 
 | Output | Description |
 |---|---|
-| `image` | Image ref that was built, without a registry, e.g. `myorg/my-image:latest` |
+| `image` | Image ref that was built, without a registry, e.g. `my-org/my-image:latest` |
 
 The image is built without a registry prefix so it can be tagged and pushed to any registry (or several).
 
@@ -59,8 +59,8 @@ jobs:
       - uses: robinsonlabuzh/containerize@main
         id: build
         with:
-          namespace: robinsonlabuzh
-          image-name: pipelines-analysis
+          namespace: my-org
+          image-name: my-image
           image-tag: ${{ github.ref_name }}
 
       - run: |
