@@ -5,7 +5,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-IMAGE="scrna-bench/pixi-test:latest"
+IMAGE="robinsonlabuzh/pixi-test:latest"
 
 # Build
 "${SCRIPT_DIR}/../build.sh" --lock "${SCRIPT_DIR}/pixi.lock" --tag "$IMAGE"
