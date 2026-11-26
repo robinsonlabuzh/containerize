@@ -22,7 +22,7 @@ Supports [`rv`](https://a2-ai.github.io/rv-docs/) (`rv.lock`) and [`pixi`](https
 | `lock-type`          | no       | auto     | `rv` or `pixi` — overrides auto-detection; required only if both lock files exist                                                                               |
 | `image-tag`          | no       | `latest` | Image tag                                                                                                                                                       |
 | `rv-version`         | no       | latest   | Pin rv version, e.g. `0.20.0`                                                                                                                                   |
-| `rust-toolchain`     | no       |          | rv only: rustup toolchain, e.g. `1.99.0`, for locks with packages built from Rust sources (`rv sysdeps` does not report Rust). Builder-only, never in the image |
+| `rust-toolchain`     | no       |          | rv only: rustup toolchain, e.g. `1.91.0`, for locks with packages built from Rust sources (`rv sysdeps` does not report Rust). Builder-only, never in the image |
 | `build-only-sysdeps` | no       |          | rv only: extra apt packages (space separated) to keep out of the runtime image                                                                                  |
 | `pixi-version`       | no       | latest   | Pin pixi version, e.g. `0.41.4`                                                                                                                                 |
 
