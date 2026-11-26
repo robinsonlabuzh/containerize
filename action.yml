@@ -26,6 +26,14 @@ inputs:
     description: "rv version to pin, e.g. 0.20.0 (omit for latest)"
     required: false
     default: ""
+  rust-toolchain:
+    description: "rv only: rustup toolchain, e.g. 1.91.0, for locks with packages built from Rust sources (rv sysdeps does not report Rust). Installed in the builder only, never shipped in the image"
+    required: false
+    default: ""
+  build-only-sysdeps:
+    description: "rv only: space-separated apt packages to keep out of the runtime image (compilers, cargo, cmake, make, pkg-config, git are always excluded)"
+    required: false
+    default: ""
   pixi-version:
     description: "pixi image version to pin, e.g. 0.41.4 (omit for latest)"
     required: false
@@ -70,9 +78,13 @@ runs:
         LOCK_FILE: ${{ steps.detect.outputs.lock-file }}
         IMAGE: ${{ steps.ref.outputs.image }}
         RV_VERSION: ${{ inputs.rv-version }}
+        RUST_TOOLCHAIN: ${{ inputs.rust-toolchain }}
+        BUILD_ONLY_SYSDEPS: ${{ inputs.build-only-sysdeps }}
       run: |
         ARGS=(--lock "$LOCK_FILE" --tag "$IMAGE")
         [[ -n "$RV_VERSION" ]] && ARGS+=(--rv-version "$RV_VERSION")
+        [[ -n "$RUST_TOOLCHAIN" ]] && ARGS+=(--rust-toolchain "$RUST_TOOLCHAIN")
+        [[ -n "$BUILD_ONLY_SYSDEPS" ]] && ARGS+=(--build-only-sysdeps "$BUILD_ONLY_SYSDEPS")
         bash "$GITHUB_ACTION_PATH/rv/build.sh" "${ARGS[@]}"
 
     - name: Build (pixi)
