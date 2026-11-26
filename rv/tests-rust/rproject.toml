@@ -1,0 +1,13 @@
+[project]
+name = "tests-rust"
+r_version = "4.5"
+
+repositories = [
+  { alias = "PPM", url = "https://packagemanager.posit.co/cran/latest" },
+]
+
+# gifski builds from Rust sources (SystemRequirements: Cargo, rustc), which
+# exercises the builder-only rustup toolchain.
+dependencies = [
+  { name = "gifski", force_source = true },
+]
