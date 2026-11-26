@@ -1,5 +1,6 @@
 # Two-stage build:
-#   builder  - fetch rv, install system deps via rv sysdeps, populate R library via rv sync
+#   builder  - fetch rv (and git, for git-sourced packages), install system deps
+#              via rv sysdeps, populate R library via rv sync
 #   runtime  - r-ver + runtime shared libs + R library only; no rv, no build tools
 #
 # Build args:
@@ -21,7 +22,7 @@ ARG RV_VERSION
 ARG RUST_TOOLCHAIN=""
 ARG BUILD_ONLY_SYSDEPS=""
 RUN set -eux; \
-  apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*; \
+  apt-get update && apt-get install -y --no-install-recommends curl git && rm -rf /var/lib/apt/lists/*; \
   if [ -z "$RV_VERSION" ]; then \
   curl -fsSL https://raw.githubusercontent.com/A2-ai/rv/refs/heads/main/scripts/install.sh | bash; \
   mv ~/.local/bin/rv /usr/local/bin/rv; \
